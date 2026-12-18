@@ -1,0 +1,21 @@
+name: Wachhalten
+# GitHub schaltet Zeitpläne ab, wenn 60 Tage lang nichts im Projekt geändert wurde.
+# Dieser Ablauf trägt deshalb einmal im Monat das Datum in eine Datei ein.
+on:
+  schedule:
+    - cron: "0 4 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wachhalten:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          date -u +%Y-%m-%d > letzter-check.txt
+          git config user.name "Tagesausblick"
+          git config user.email "actions@users.noreply.github.com"
+          git add letzter-check.txt
+          git commit -m "Monatlicher Wachhalte-Eintrag" || true
+          git push

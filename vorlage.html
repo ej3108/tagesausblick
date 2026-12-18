@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tagesausblick DACH</title>
+<meta name="description" content="Täglicher Nachrichtenüberblick aus Deutschland, Österreich und der Schweiz.">
+<meta name="theme-color" content="#1d2a44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+ :root{color-scheme:light dark;--bg:#f4f5f7;--karte:#fff;--ink:#1d2330;--link:#123d8a;--meta:#6b7280;--linie:#e7e9ee;--kopf:#1d2a44}
+ @media(prefers-color-scheme:dark){:root{--bg:#11151d;--karte:#1a202b;--ink:#e6e8ec;--link:#8fb4ff;--meta:#9aa3b2;--linie:#2a3240;--kopf:#0f1a30}}
+ *{box-sizing:border-box}
+ body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45}
+ header{background:var(--kopf);color:#fff;padding:16px 16px 12px}
+ header h1{margin:0;font-size:24px}
+ header p{margin:4px 0 0;opacity:.85;font-size:14px}
+ .zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+ button{font:inherit;font-size:16px;font-weight:600;background:#fff;color:var(--kopf);border:0;border-radius:8px;padding:10px 16px;min-height:44px}
+ .alt{background:#ffd84a;color:#1d2330;border-radius:6px;padding:4px 8px;font-size:14px;font-weight:600}
+ nav{background:var(--karte);border-bottom:1px solid var(--linie);position:sticky;top:0;z-index:1;display:flex;overflow-x:auto;gap:4px;padding:6px 8px;scrollbar-width:none}
+ nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:20px;background:var(--bg)}
+ main{max-width:900px;margin:0 auto;padding:8px 10px 30px}
+ html{scroll-padding-top:64px}
+ section{background:var(--karte);border-radius:10px;padding:12px 16px;margin:12px 0}
+ h2{margin:4px 0 8px;font-size:20px;border-bottom:2px solid var(--linie);padding-bottom:6px}
+ h2 small{color:var(--meta);font-weight:400}
+ h3{font-size:16px;margin:12px 0 4px} h3 a{color:var(--link)}
+ h3.unter{font-size:17px;margin-top:18px;border-bottom:1px solid var(--linie);padding-bottom:4px}
+ ul{list-style:none;padding:0;margin:0}
+ li{padding:10px 0;border-bottom:1px solid var(--linie)} li:last-child{border:0}
+ li a{color:var(--link);font-weight:600;text-decoration:none}
+ li p{margin:4px 0;font-size:15px;color:var(--ink);opacity:.85}
+ .meta{font-size:13px;color:var(--meta)}
+ .hinweis{font-size:14px;color:var(--meta);margin:0 0 6px}
+ .leer{color:var(--meta);font-style:italic;margin:4px 0}
+ .fehler{background:#fff3cd;color:#3b2f00;border:1px solid #f0d58a;padding:10px 12px;border-radius:8px;margin-top:12px;font-size:14px}
+ footer{text-align:center;font-size:13px;color:var(--meta);padding:10px 16px 30px}
+</style></head><body>
+<header>
+ <h1>Tagesausblick DACH</h1>
+ <p>Stand: {{STAND}}</p>
+ <div class="zeile"><button id="neu" type="button">Neu laden</button><span id="alt" class="alt" hidden></span></div>
+</header>
+<nav><a href="#international">International</a><a href="#deutschland">Deutschland</a><a href="#oesterreich">Österreich</a><a href="#fussball">Fußball</a><a href="#wintersport">Wintersport</a><a href="#wirtschaft">Wirtschaft</a><a href="#termine">Termine</a></nav>
+<main>
+{{FEHLER}}
+{{ABSCHNITTE}}
+</main>
+<footer>Quellen: Der Standard, Die Presse, SRF, NZZ, Spiegel, n-tv.de, kicker (Print/Online); Spielplan: OpenLigaDB; Wintersport-Kalender: sportschau.de.<br>
+Meldungen der letzten {{MAX_STUNDEN}} Stunden, automatisch alle 30 Minuten neu zusammengestellt. Jede Meldung verlinkt auf den Originalartikel.</footer>
+<script>
+{
+ const stand = new Date("{{STAND_ISO}}");
+ const min = Math.round((Date.now() - stand) / 60000);
+ if (min > 90) {
+  const a = document.getElementById("alt");
+  a.textContent = "Achtung: Stand ist " + (min < 1440 ? Math.round(min / 60) + " Std." : Math.round(min / 1440) + " Tag(e)") + " alt";
+  a.hidden = false;
+ }
+ document.getElementById("neu").addEventListener("click", () => location.reload());
+ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body></html>
