@@ -1,4 +1,4 @@
-# Tagesausblick DACH für Ernst und Wolfgang – Web-App fürs Handy
+# News für Ernst – Web-App fürs Handy
 
 Täglicher Nachrichtenüberblick aus Deutschland, Österreich und der Schweiz.
 GitHub holt stündlich zwischen 6 und 22 Uhr (deutsche Zeit) die Meldungen (RSS von Der Standard, Die Presse, SRF, NZZ, Spiegel, n-tv, kicker;
