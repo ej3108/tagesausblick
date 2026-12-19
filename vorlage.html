@@ -48,12 +48,14 @@
 {{ABSCHNITTE}}
 </main>
 <footer>Quellen: Der Standard, Die Presse, SRF, NZZ, Spiegel, n-tv.de, kicker (Print/Online); Spielplan: OpenLigaDB; Wintersport-Kalender: sportschau.de.<br>
-Meldungen der letzten {{MAX_STUNDEN}} Stunden, automatisch alle 30 Minuten neu zusammengestellt. Jede Meldung verlinkt auf den Originalartikel.</footer>
+Meldungen der letzten {{MAX_STUNDEN}} Stunden, automatisch stündlich zwischen 6 und 22 Uhr neu zusammengestellt. Jede Meldung verlinkt auf den Originalartikel.</footer>
 <script>
 {
  const stand = new Date("{{STAND_ISO}}");
  const min = Math.round((Date.now() - stand) / 60000);
- if (min > 90) {
+ const h = Number(new Intl.DateTimeFormat("de-DE", {hour: "numeric", hourCycle: "h23", timeZone: "Europe/Berlin"}).format(new Date()));
+ const grenze = (h >= 7 && h <= 22) ? 150 : 600; // nachts ruht die Aktualisierung
+ if (min > grenze) {
   const a = document.getElementById("alt");
   a.textContent = "Achtung: Stand ist " + (min < 1440 ? Math.round(min / 60) + " Std." : Math.round(min / 1440) + " Tag(e)") + " alt";
   a.hidden = false;

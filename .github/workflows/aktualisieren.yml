@@ -2,7 +2,10 @@ name: Tagesausblick aktualisieren
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # alle 30 Minuten
+    # Stündlich zwischen 06:00 und 22:00 Uhr deutscher Zeit.
+    # GitHub rechnet in UTC; deshalb 04-21 UTC und unten eine Prüfung auf die deutsche Uhrzeit
+    # (gilt so für Winter- und Sommerzeit).
+    - cron: "0 4-21 * * *"
   workflow_dispatch:          # zusätzlich per Hand startbar
   push:
     branches: [main]
@@ -23,15 +26,31 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Uhrzeit prüfen (nur 06-22 Uhr deutscher Zeit)
+        id: zeit
+        run: |
+          STUNDE=$(TZ=Europe/Berlin date +%-H)
+          if [ "${{ github.event_name }}" != "schedule" ] || { [ "$STUNDE" -ge 6 ] && [ "$STUNDE" -le 22 ]; }; then
+            echo "los=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "Außerhalb 06-22 Uhr ($STUNDE Uhr) - kein Lauf."
+            echo "los=nein" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.zeit.outputs.los == 'ja'
       - uses: actions/setup-python@v5
+        if: steps.zeit.outputs.los == 'ja'
         with:
           python-version: "3.12"
       - name: Meldungen holen und Seite bauen
+        if: steps.zeit.outputs.los == 'ja'
         run: python build.py
       - uses: actions/configure-pages@v5
+        if: steps.zeit.outputs.los == 'ja'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.zeit.outputs.los == 'ja'
         with:
           path: site
       - id: deployment
+        if: steps.zeit.outputs.los == 'ja'
         uses: actions/deploy-pages@v4
