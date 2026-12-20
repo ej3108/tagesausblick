@@ -178,7 +178,7 @@ for q in QUELLEN:
             if datum and datum < grenze:
                 continue
             alles = f"{titel} {text}"
-            if q["muss"] and not re.search(q["muss"], alles):
+            if q["muss"] and not re.search(q["muss"], alles, re.I):
                 continue
             if q["nicht"] and re.search(q["nicht"], alles, re.I):
                 continue
