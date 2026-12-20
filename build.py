@@ -30,6 +30,29 @@ WORT_FUSSBALL = r"Bundesliga|Champions League|Zweitlig|2\. Liga"
 WORT_WINTER = r"Biathlon|Biathlet|Skisprung|Skispring|Vierschanzen|Schanze|Skiflug"
 AUSSCHLUSS = r"Österreichische Bundesliga|ÖFB"
 
+# Auslandsthemen: steht so etwas im Titel ohne Inlandsbezug, gehört die Meldung nicht nach Deutschland/Österreich
+FREMD = r"\bUSA\b|\bUS-|\bAmerika|\bamerikanisch|\bTrump|\bVance\b|\bWashington|Großbritannien|\bBritannien|\bbritisch|\bBriten|\bEngland|\benglisch|\bLondon|House of Lords|\bLabour|\bTories|\bStarmer|\bFrankreich|\bfranzösisch|\bParis\b|\bMacron|\bItalien|\bitalienisch|\bMeloni|\bSpanien|\bspanisch|\bPolen\b|\bpolnisch|\bRussland|\brussisch|\bMoskau|\bPutin|\bUkrain|\bKiew|\bSelenskyj|\bChina|\bchinesisch|\bPeking|\bJapan|\bIndien|\bIsrael|\bGaza|\bNetanjahu|\bIran\b|\biranisch|\bTürkei|\btürkisch|\bErdo[gğ]an|\bUngarn|\bOrb[aá]n|\bNiederlande|\bBelgien|\bSchweden|\bNorwegen|\bDänemark|\bGrönland|\bTschechien|\bSlowakei|\bSerbien|\bGriechenland|\bBrasilien|\bKanada|\bMexiko|\bKuba\b|\bVenezuela|\bSyrien|\bAfrika|\bAustralien|\bSchweiz"
+WORT_DE_KERN = r"Deutschland|\bdeutsche[nmrs]?\b|Bundestag|\bBerlin|\bMerz\b|\bCDU\b|\bCSU\b|\bSPD\b|\bAfD\b"
+INLAND = {  # Rubrik: (Inlandsstichwörter, Auslandsstichwörter)
+    "deutschland": (WORT_DE, f"{FREMD}|{WORT_AT}"),
+    "oesterreich": (WORT_AT, f"{FREMD}|{WORT_DE_KERN}"),
+}
+
+# Sprache: nur deutschsprachige Meldungen
+EN_WOERTER = {"the", "and", "of", "to", "is", "are", "were", "for", "on", "with", "how", "why", "what", "who",
+              "his", "her", "their", "this", "that", "has", "have", "from", "after", "says", "said", "it", "its",
+              "be", "by", "at", "as", "new", "into", "about", "s"}
+DE_WOERTER = {"der", "die", "das", "und", "ist", "nicht", "mit", "für", "von", "zu", "ein", "eine", "einen", "im",
+              "auf", "den", "dem", "des", "sich", "wie", "auch", "bei", "nach", "über", "aus", "sind", "wird",
+              "werden", "hat", "haben", "sie", "er", "es"}
+
+
+def englisch(t):
+    woerter = re.findall(r"[a-zäöüß]+", t.lower().replace("’", " ").replace("'", " "))
+    en = sum(w in EN_WOERTER for w in woerter)
+    de = sum(w in DE_WOERTER for w in woerter)
+    return en >= 3 and en > de
+
 WOCHENTAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
           "September", "Oktober", "November", "Dezember"]
@@ -182,6 +205,12 @@ for q in QUELLEN:
                 continue
             if q["nicht"] and re.search(q["nicht"], alles, re.I):
                 continue
+            if englisch(alles):
+                continue
+            if q["rubrik"] in INLAND:
+                heim, fremd = INLAND[q["rubrik"]]
+                if re.search(fremd, titel, re.I) and not re.search(heim, titel, re.I):
+                    continue
             schluessel = titel.lower()
             if schluessel in gesehen:
                 continue
