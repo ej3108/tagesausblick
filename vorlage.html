@@ -53,7 +53,7 @@ Meldungen der letzten {{MAX_STUNDEN}} Stunden, automatisch stündlich zwischen 6
 {
  const stand = new Date("{{STAND_ISO}}");
  const min = Math.round((Date.now() - stand) / 60000);
- const h = Number(new Intl.DateTimeFormat("de-DE", {hour: "numeric", hourCycle: "h23", timeZone: "Europe/Berlin"}).format(new Date()));
+ const h = Number(new Intl.DateTimeFormat("de-DE", {hour: "numeric", hourCycle: "h23", timeZone: "Europe/Berlin"}).formatToParts(new Date()).find(t => t.type === "hour").value);
  const grenze = (h >= 7 && h <= 22) ? 150 : 600; // nachts ruht die Aktualisierung
  if (min > grenze) {
   const a = document.getElementById("alt");
